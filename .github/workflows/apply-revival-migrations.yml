@@ -1,0 +1,27 @@
+name: Apply Revival database migrations
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Apply Entity Framework migrations
+        env:
+          ConnectionStrings__Default: ${{ secrets.REVIVAL_CONNECTION_STRING }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ConnectionStrings__Default}" ]; then
+            echo "Missing repository secret REVIVAL_CONNECTION_STRING"
+            exit 1
+          fi
+          dotnet tool install dotnet-ef --tool-path ./.tools --version 8.0.11
+          dotnet restore Rbx.Api/Rbx.Api.csproj
+          ./.tools/dotnet-ef database update --project Rbx.Api/Rbx.Api.csproj --startup-project Rbx.Api/Rbx.Api.csproj
