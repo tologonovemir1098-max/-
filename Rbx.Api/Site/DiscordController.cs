@@ -188,7 +188,7 @@ public class DiscordController(AppDb db, SessionService sessions, IConfiguration
         }
 
         if (saved.UserId != null && saved.Return != null) return Redirect(saved.Return);
-        return Redirect("/?discord=verified");
+        return Redirect("/auth/discord/register");
     }
 
 
