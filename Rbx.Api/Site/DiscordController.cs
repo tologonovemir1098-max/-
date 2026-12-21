@@ -217,18 +217,18 @@ form.addEventListener('submit',async e=>{e.preventDefault();error.textContent=''
             throw ApiException.Forbidden(10, "Verify your Discord account and make sure you have the Tester role.");
 
         var username = (req.Username ?? "").Trim();
-        if (!Controllers.AuthController.ValidUsername(username))
+        if (!Rbx.Api.Controllers.AuthController.ValidUsername(username))
             throw ApiException.BadRequest(5, "Username must be 3-20 characters using letters, numbers, and one underscore.");
-        if (Controllers.AuthController.ParseBirthday(req.Birthday) is not { } birthday)
+        if (Rbx.Api.Controllers.AuthController.ParseBirthday(req.Birthday) is not { } birthday)
             throw ApiException.BadRequest(4, "Enter a valid birthday.");
 
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
-        if (birthday > today || Controllers.AuthController.AgeOn(birthday, today) > 120)
+        if (birthday > today || Rbx.Api.Controllers.AuthController.AgeOn(birthday, today) > 120)
             throw ApiException.BadRequest(4, "Birthday is not valid.");
 
         await using var tx = await db.Database.BeginTransactionAsync();
         await db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(hashtext({identity.DiscordId}))");
-        var linked = await db.Database.SqlQuery<long>($"SELECT ""UserId"" AS ""Value"" FROM economy_accounts WHERE ""DiscordId"" = {identity.DiscordId}").FirstOrDefaultAsync();
+        var linked = await db.Database.SqlQuery<long>($"""SELECT "UserId" AS "Value" FROM economy_accounts WHERE "DiscordId" = {identity.DiscordId}""").FirstOrDefaultAsync();
         if (linked != 0)
             throw ApiException.Conflict(3, "This Discord account is already linked to a Ryzon account.");
         if (await db.Users.AnyAsync(u => u.Username == username))
@@ -239,7 +239,7 @@ form.addEventListener('submit',async e=>{e.preventDefault();error.textContent=''
             Username = username,
             DisplayName = username,
             Birthdate = birthday,
-            IsUnder13 = Controllers.AuthController.AgeOn(birthday, today) < 13,
+            IsUnder13 = Rbx.Api.Controllers.AuthController.AgeOn(birthday, today) < 13,
             PasswordHash = ""
         };
         db.Users.Add(user);
