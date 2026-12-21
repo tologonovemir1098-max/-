@@ -22,7 +22,7 @@ public class DiscordController(AppDb db, SessionService sessions, IConfiguration
 
     record OAuthState(string Nonce, long? UserId, DateTime Expires, string? Return = null);
 
-    string RedirectUri => cfg["Discord:RedirectUri"] ?? "https://ryzon.wtf/auth/discord/callback";
+    string RedirectUri => cfg["Discord:RedirectUri"] ?? $"{Request.Scheme}://{Request.Host}/auth/discord/callback";
     string Key => DiscordToken.RequireKey(cfg);
 
     bool Configured => !string.IsNullOrEmpty(cfg["Discord:ClientId"]) && !string.IsNullOrEmpty(cfg["Discord:ClientSecret"]);
